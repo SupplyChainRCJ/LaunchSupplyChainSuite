@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP Supply Chain Suite</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', '72', Arial, sans-serif;
+            background: #F7F7F7;
+            color: #000000;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E1E2E6;
+            padding: 0 32px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            height: 32px;
+            width: auto;
+            min-width: 64px;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Settings button */
+        .settings-btn {
+            background: none;
+            border: 1px solid #E1E2E6;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .settings-btn:hover {
+            border-color: #0070F2;
+            color: #0070F2;
+            background: #F0F7FF;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #1A1A1A;
+            color: #FFFFFF;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E1E2E6;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 56px; left: 0; right: 0;
+            z-index: 999;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .nav-tab:hover { color: #0070F2; background: #F5F6F7; }
+        .nav-tab.active { color: #0070F2; font-weight: 700; border-bottom-color: #0070F2; }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 108px;
+            padding: 32px;
+            min-height: calc(100vh - 108px);
+            max-width: 1500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Tiles */
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .home-tile {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #D4E8FC;
+            position: relative;
+            overflow: hidden;
+        }
+        .home-tile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,112,242,0.1);
+            border-color: #A3D1F7;
+        }
+        .home-tile::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: #7BBFEF;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .tile-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            background: #E8F4FD;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            color: #0070F2;
+        }
+
+        .tile-persona { font-size: 12px; color: #0070F2; font-weight: 600; margin-bottom: 6px; }
+        .tile-title { font-size: 15px; font-weight: 700; color: #000; margin-bottom: 6px; }
+        .tile-description { font-size: 13px; color: #666; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Welcome */
+        .welcome-section { text-align: center; margin-bottom: 36px; padding: 24px 0 8px; }
+        .welcome-title { font-size: 26px; font-weight: 700; color: #000; margin-bottom: 6px; }
+        .welcome-subtitle { font-size: 15px; color: #666; max-width: 600px; margin: 0 auto; }
+
+        /* Section Headers */
+        .section-header { margin-bottom: 20px; text-align: center; }
+        .section-title { font-size: 22px; font-weight: 700; color: #000; margin-bottom: 4px; }
+        .section-subtitle { font-size: 14px; color: #666; }
+
+        /* App Cards */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .app-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #E1E2E6;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .app-card:hover {
+            border-color: #0070F2;
+            box-shadow: 0 4px 12px rgba(0,112,242,0.08);
+            transform: translateY(-2px);
+        }
+
+        .app-card-icon-box {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: #E8F4FD;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .app-card-icon-box svg {
+            width: 22px; height: 22px;
+            fill: #0070F2;
+        }
+
+        .app-card-name { font-size: 14px; font-weight: 600; color: #1A1A1A; margin-bottom: 6px; }
+        .app-card-desc { font-size: 12px; color: #6B7280; line-height: 1.4; }
+
+        /* Breadcrumb */
+        .breadcrumb { font-size: 13px; color: #666; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .breadcrumb a { color: #0070F2; text-decoration: none; cursor: pointer; }
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        /* Sub-tabs (persona views within a tab) */
+        .sub-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #E1E2E6;
+            background: #FFFFFF;
+            border-radius: 10px 10px 0 0;
+            padding: 0 8px;
+            justify-content: center;
+        }
+        .sub-tab {
+            padding: 12px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .sub-tab:hover { color: #0070F2; }
+        .sub-tab.active {
+            color: #0070F2;
+            font-weight: 600;
+            border-bottom-color: #0070F2;
+        }
+        .sub-panel { display: none; }
+        .sub-panel.active { display: block; }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: #FFFFFF;
+            border-radius: 14px;
+            width: 680px;
+            max-width: 90vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            padding: 28px 32px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #E1E2E6;
+        }
+        .modal-header h2 { font-size: 18px; font-weight: 700; }
+        .modal-close {
+            background: none; border: none;
+            font-size: 22px; cursor: pointer; color: #666;
+            padding: 4px 8px; border-radius: 6px;
+        }
+        .modal-close:hover { background: #F0F0F0; }
+
+        /* Modal Tabs */
+        .modal-tabs {
+            display: flex; gap: 0; margin-bottom: 24px;
+            border-bottom: 1px solid #E1E2E6;
+        }
+        .modal-tab {
+            padding: 10px 18px;
+            font-size: 13px; font-weight: 500;
+            color: #666; cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .modal-tab:hover { color: #0070F2; }
+        .modal-tab.active { color: #0070F2; font-weight: 600; border-bottom-color: #0070F2; }
+
+        .modal-panel { display: none; }
+        .modal-panel.active { display: block; }
+
+        /* Form Styles */
+        .form-group { margin-bottom: 16px; }
+        .form-label { font-size: 12px; font-weight: 600; color: #333; margin-bottom: 6px; display: block; }
+        .form-input {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid #D1D5DB; border-radius: 8px;
+            font-size: 13px; font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: #0070F2; box-shadow: 0 0 0 3px rgba(0,112,242,0.1); }
+
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13px; font-weight: 600;
+            cursor: pointer; border: none;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #0070F2; color: #FFF; }
+        .btn-primary:hover { background: #005BC4; }
+        .btn-secondary { background: #F3F4F6; color: #333; border: 1px solid #D1D5DB; }
+        .btn-secondary:hover { background: #E5E7EB; }
+        .btn-danger { background: #FEE2E2; color: #DC2626; }
+        .btn-danger:hover { background: #FECACA; }
+
+        .btn-row { display: flex; gap: 8px; margin-top: 6px; }
+
+        /* Tab/App list in settings */
+        .config-list { list-style: none; }
+        .config-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: #FAFAFA;
+        }
+        .config-item-info { flex: 1; }
+        .config-item-name { font-size: 13px; font-weight: 600; color: #1A1A1A; }
+        .config-item-url { font-size: 11px; color: #888; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 350px; }
+        .config-item-actions { display: flex; gap: 6px; align-items: center; }
+
+        .toggle-switch {
+            position: relative;
+            width: 38px; height: 20px;
+            background: #D1D5DB;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle-switch.on { background: #0070F2; }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 16px; height: 16px;
+            background: #FFF;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .toggle-switch.on::after { transform: translateX(18px); }
+
+        .icon-btn {
+            background: none; border: none;
+            cursor: pointer; padding: 4px;
+            border-radius: 4px; color: #666;
+            font-size: 16px;
+        }
+        .icon-btn:hover { background: #E5E7EB; color: #000; }
+        .icon-btn.delete:hover { background: #FEE2E2; color: #DC2626; }
+
+        .reorder-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-right: 4px;
+        }
+        .reorder-btn {
+            background: none; border: 1px solid #E1E2E6;
+            cursor: pointer; padding: 2px 6px;
+            border-radius: 4px; color: #666;
+            font-size: 11px; line-height: 1;
+            transition: all 0.15s;
+        }
+        .reorder-btn:hover { background: #E8F4FD; border-color: #0070F2; color: #0070F2; }
+        .reorder-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+        .reorder-btn:disabled:hover { background: none; border-color: #E1E2E6; color: #666; }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center; padding: 40px 20px;
+            color: #999; font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .apps-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .header { padding: 0 16px; }
+            .nav-tabs { padding: 0 16px; }
+            .main-content { padding: 20px 16px; }
+            .home-grid { grid-template-columns: 1fr; }
+            .apps-grid { grid-template-columns: 1fr; }
+            .modal { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <img class="header-logo" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI4LjMuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA0MTIuNCAyMDQiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDQxMi40IDIwNDsiIHhtbDpzcGFjZT0icHJlc2VydmUiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtmaWxsOnVybCgjU1ZHSURfMV8pO30KCS5zdDF7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojRkZGRkZGO30KPC9zdHlsZT4KPGc+CgkKCQk8bGluZWFyR3JhZGllbnQgaWQ9IlNWR0lEXzFfIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjIwNi4xOSIgeTE9IjIwNiIgeDI9IjIwNi4xOSIgeTI9IjIiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgLTEgMCAyMDYpIj4KCQk8c3RvcCAgb2Zmc2V0PSIwIiBzdHlsZT0ic3RvcC1jb2xvcjojMDBCOEYxIi8+CgkJPHN0b3AgIG9mZnNldD0iMi4wMDAwMDBlLTAyIiBzdHlsZT0ic3RvcC1jb2xvcjojMDFCNkYwIi8+CgkJPHN0b3AgIG9mZnNldD0iMC4zMSIgc3R5bGU9InN0b3AtY29sb3I6IzBEOTBEOSIvPgoJCTxzdG9wICBvZmZzZXQ9IjAuNTgiIHN0eWxlPSJzdG9wLWNvbG9yOiMxNzc1QzgiLz4KCQk8c3RvcCAgb2Zmc2V0PSIwLjgyIiBzdHlsZT0ic3RvcC1jb2xvcjojMUM2NUJGIi8+CgkJPHN0b3AgIG9mZnNldD0iMSIgc3R5bGU9InN0b3AtY29sb3I6IzFFNUZCQiIvPgoJPC9saW5lYXJHcmFkaWVudD4KCTxwb2x5bGluZSBjbGFzcz0ic3QwIiBwb2ludHM9IjAsMjA0IDIwOC40LDIwNCA0MTIuNCwwIDAsMCAwLDIwNCAJIi8+Cgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMjQ0LjcsMzguNGgtNDAuNnY5Ni41bC0zNS41LTk2LjZoLTM1LjJsLTMwLjMsODAuN0MxMDAsOTguNyw3OSw5MS43LDYyLjQsODYuNEM1MS41LDgyLjksMzkuOCw3Ny43LDQwLDcyCgkJYzAuMS00LjcsNi4yLTksMTguNC04LjRjOC4yLDAuNCwxNS40LDEuMSwyOS43LDhsMTQuMS0yNC41Yy0xMy4xLTYuNi0zMS4yLTEwLjktNDYtMTAuOWgtMC4xYy0xNy4zLDAtMzEuNyw1LjYtNDAuNiwxNC44CgkJYy02LjIsNi4zLTkuNywxNC44LTkuNywyMy43QzUuNSw4Ny4yLDEwLjEsOTYsMTkuNywxMDNjOC4xLDUuOSwxOC41LDkuOCwyNy42LDEyLjZjMTEuMywzLjUsMjAuNSw2LjUsMjAuNCwxMwoJCWMtMC4xLDIuNC0xLDQuNy0yLjcsNi40Yy0yLjgsMi45LTcuMSw0LTEzLjEsNC4xYy0xMS41LDAuMi0yMC0xLjYtMzMuNi05LjZMNS44LDE1NC40YzE0LDgsMjkuOSwxMi4yLDQ2LDEyLjJoMi4xCgkJYzE0LjItMC4yLDI1LjctNC4zLDM0LjktMTEuN2MwLjUtMC40LDEtMC44LDEuNS0xLjNsLTQuMSwxMC45SDEyM2w2LjItMTguOGM3LDIuMywxNC4zLDMuNSwyMS43LDMuNGM3LjIsMCwxNC4zLTEuMSwyMS4yLTMuMgoJCWw2LDE4LjZoNjAuMXYtMzloMTMuMWMzMS43LDAsNTAuNS0xNi4yLDUwLjUtNDMuMkMzMDEuNyw1Mi4yLDI4My41LDM4LjQsMjQ0LjcsMzguNHogTTE1MC45LDEyMWMtNC40LDAtOC44LTAuNy0xMy0yLjNsMTIuOS00MC42CgkJaDAuMmwxMi42LDQwLjdDMTU5LjYsMTIwLjMsMTU1LjIsMTIxLDE1MC45LDEyMXogTTI0Ny4xLDk3LjdoLTguOVY2NC45aDguOWMxMS45LDAsMjEuNCw0LDIxLjQsMTYuMQoJCUMyNjguNSw5My43LDI1OSw5Ny42LDI0Ny4xLDk3LjciLz4KPC9nPgo8L3N2Zz4K" alt="SAP" />
+            <div class="header-title">SAP Supply Chain Suite</div>
+        </div>
+        <div class="header-right">
+            <button class="settings-btn" onclick="openSettings()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Configure
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs (rendered dynamically) -->
+    <div class="nav-tabs" id="navTabs"></div>
+
+    <!-- Main Content (rendered dynamically) -->
+    <div class="main-content" id="mainContent"></div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Configure Launchpad</h2>
+                <button class="modal-close" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="modal-tabs">
+                <div class="modal-tab active" data-mtab="tabs-config" onclick="switchModalTab('tabs-config')">Manage Tabs</div>
+                <div class="modal-tab" data-mtab="apps-config" onclick="switchModalTab('apps-config')">Manage Apps</div>
+                <div class="modal-tab" data-mtab="share-config" onclick="switchModalTab('share-config')">Save &amp; Share</div>
+            </div>
+
+            <!-- Tabs Config Panel -->
+            <div class="modal-panel active" id="tabs-config">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <span style="font-size:13px; color:#666;">Show, hide, or add new tabs</span>
+                    <button class="btn btn-primary" onclick="showAddTabForm()">+ Add Tab</button>
+                </div>
+                <div id="addTabForm" style="display:none; margin-bottom:16px; padding:16px; background:#F9FAFB; border-radius:10px; border:1px solid #E5E7EB;">
+                    <div class="form-group">
+                        <label class="form-label">Tab Name</label>
+                        <input class="form-input" id="newTabName" placeholder="e.g. Quality Management" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Persona / Role</label>
+                        <input class="form-input" id="newTabPersona" placeholder="e.g. Quality Inspector" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <input class="form-input" id="newTabDesc" placeholder="Short description for the home page" />
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="addTab()">Add Tab</button>
+                        <button class="btn btn-secondary" onclick="hideAddTabForm()">Cancel</button>
+                    </div>
+                </div>
+                <ul class="config-list" id="tabsList"></ul>
+            </div>
+
+            <!-- Apps Config Panel -->
+            <div class="modal-panel" id="apps-config">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <div class="form-group" style="margin-bottom:0; flex:1; max-width:220px;">
+                        <select class="form-input" id="appTabSelect" onchange="renderAppsList()"></select>
+                    </div>
+                    <button class="btn btn-primary" onclick="showAddAppForm()">+ Add App</button>
+                </div>
+                <div id="addAppForm" style="display:none; margin-bottom:16px; padding:16px; background:#F9FAFB; border-radius:10px; border:1px solid #E5E7EB;">
+                    <div class="form-group">
+                        <label class="form-label">App Name</label>
+                        <input class="form-input" id="newAppName" placeholder="e.g. Manage Deliveries" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <input class="form-input" id="newAppDesc" placeholder="Short description of the app" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">URL (web link)</label>
+                        <input class="form-input" id="newAppUrl" placeholder="https://..." />
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="addApp()">Add App</button>
+                        <button class="btn btn-secondary" onclick="hideAddAppForm()">Cancel</button>
+                    </div>
+                </div>
+                <ul class="config-list" id="appsList"></ul>
+            </div>
+
+            <!-- Save & Share Panel -->
+            <div class="modal-panel" id="share-config">
+                <div style="margin-bottom:20px;">
+                    <p style="font-size:13px; color:#666; margin-bottom:16px;">Save your current configuration to the cloud. You'll get a short, clean personal link that always loads your latest layout.</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Your Name or Identifier</label>
+                    <input class="form-input" id="shareUsername" placeholder="e.g. john, sarah, team-alpha" style="max-width:300px;" />
+                    <p style="font-size:11px; color:#999; margin-top:6px;">This becomes your personal URL (e.g. .../#/john). Use lowercase letters, numbers, or hyphens.</p>
+                </div>
+                <div class="btn-row" style="margin-bottom:24px;">
+                    <button class="btn btn-primary" onclick="shareConfig()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin-right:4px;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        Save &amp; Generate Link
+                    </button>
+                </div>
+                <div id="shareResult" style="display:none; padding:16px; background:#F0F7FF; border-radius:10px; border:1px solid #D4E8FC;">
+                    <label class="form-label">Your Personal Link</label>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input class="form-input" id="shareUrl" readonly style="font-size:12px; background:#FFF;" />
+                        <button class="btn btn-primary" onclick="copyShareUrl()" style="white-space:nowrap;">Copy</button>
+                    </div>
+                    <p style="font-size:11px; color:#666; margin-top:10px;">Bookmark this link or share it. You can update your config anytime — saving again with the same name overwrites your previous layout.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+    <script>
+    // ===================== FIREBASE CONFIG =====================
+    // INSTRUCTIONS: Replace these values with your Firebase project config.
+    // Get them from: Firebase Console > Project Settings > General > Your Apps > Web App
+    const firebaseConfig = {
+        apiKey: "AIzaSyAgKlFMH7S2A5KZgiNwMsO2U_R9iZE1UPI",
+        authDomain: "supplychainlaunchpad.firebaseapp.com",
+        projectId: "supplychainlaunchpad",
+        storageBucket: "supplychainlaunchpad.firebasestorage.app",
+        messagingSenderId: "35666345173",
+        appId: "1:35666345173:web:42fe52a1bac5925b1fb65c",
+        measurementId: "G-GHXPD8HS1E"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ===================== DATA MODEL =====================
+    const DEFAULT_CONFIG = {
+        tabs: [
+            {
+                id: 'sales-order',
+                name: 'Sales Order Processing',
+                persona: 'Internal Sales Representative',
+                description: 'Manage sales orders, monitor fulfillment, and handle customer order lifecycle.',
+                visible: true,
+                apps: [
+                    { id: 'a1', name: 'Sales Order Overview', desc: 'Monitor order status, KPIs, and fulfillment progress', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/ui2/flp?sap-language=EN#InternalSales-displayOverviewPage', visible: true },
+                    { id: 'a2', name: 'Manage Sales Orders', desc: 'Create, edit, and process customer sales orders', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/ui2/flp?sap-language=EN#SalesOrder-manage&/?sap-iapp-state=ASOJNJ7LKK7CEDMYZ7Y3U9D8P84FXOZCS9JXRIT7&sap-iapp-state--history=TASNZMSWLV6F6S2L5E3KWW8WJJ5SFIDS6VFM876RW', visible: true }
+                ]
+            },
+            {
+                id: 'production-planning',
+                name: 'Production Planning',
+                persona: 'Production Planner',
+                description: 'Plan material requirements, manage MRP, and oversee production orders.',
+                visible: true,
+                apps: [
+                    { id: 'a3', name: 'MRP Cockpit', desc: 'Plan and monitor material requirements across segments', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/ui2/flp?sap-language=EN#MRPPlanningSegment-monitorSegment&/?sap-iapp-state--history=TASLJQLSMOQ8BAXYNALKFC9287OYEVRYGBIGRE7HZ&sap-iapp-state=ASEEZ1EYECFU30FW4DA6SQA5ENR6CNXHX7R8GMGL', visible: true },
+                    { id: 'a4', name: 'Manage Production Orders', desc: 'Create, release, and track production orders', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/ui2/flp?sap-language=EN#ManufacturingOrderItem-manage&/ManageOrders/sap-iapp-state=ASHD2P8KMISGM9HXCAB3BINBT4EUELQT7R8YQRAK', visible: true }
+                ]
+            },
+            {
+                id: 'production-scheduling',
+                name: 'Production Scheduling',
+                persona: 'Production Scheduler',
+                description: 'Monitor resource capacity, schedule and sequence production orders.',
+                visible: true,
+                apps: [
+                    { id: 'a5', name: 'Monitor Resource Capacity Utilization', desc: 'Analyze work center load and identify bottlenecks', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/ui2/flp?sap-language=EN#CRPResource-monitor&/id-1782745555724-7239', visible: true },
+                    { id: 'a6', name: 'Scheduling Board', desc: 'Sequence and dispatch orders on production resources', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/ui2/flp?sap-language=EN#CRPResource-scheduleOrder&/?sap-iapp-state=AS3FVEI4EC9BXFEA1XWTWSSM4F4HLTNO6ZS25Q5S', visible: true }
+                ]
+            },
+            {
+                id: 'production-execution',
+                name: 'Production Execution',
+                persona: 'Digital Manufacturing',
+                description: 'Execute shop floor operations, confirm production, and manage digital manufacturing.',
+                visible: true,
+                hasGroups: true,
+                groups: [
+                    {
+                        id: 'pe-operator',
+                        name: 'Production Operator',
+                        visible: true,
+                        apps: [
+                            { id: 'a7', name: 'PODs', desc: 'Work Center Production Operator Dashboard', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#DMEWorkCenterPOD-Display?POD_ID=PML_WCPOD&/?=&WORKCENTER=ZAU1ST01&RESOURCE=ZAU1ST01', visible: true },
+                            { id: 'a8', name: 'Custom Mobile App', desc: 'Mobile-optimized production operator interface', url: 'https://supplychainrcj.github.io/SAPDMPhone/', visible: true },
+                            { id: 'a9', name: 'Custom Tablet App', desc: 'Tablet-optimized production operator interface', url: 'https://supplychainrcj.github.io/SapDMTablet/', visible: true }
+                        ]
+                    },
+                    {
+                        id: 'pe-supervisor',
+                        name: 'Production Supervisor',
+                        visible: true,
+                        apps: [
+                            { id: 'a12', name: 'Dispatching', desc: 'Resource order execution and dispatching', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#dmenewreo-Display?sap-ui-app-id-hint=sap.dm.dme.reov2', visible: true },
+                            { id: 'a13', name: 'Labour Management', desc: 'Manage and track labour assignments', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#dmenewlabor-Edit?sap-ui-app-id-hint=sap.dm.dme.laborv2', visible: true },
+                            { id: 'a14', name: 'Line Monitor', desc: 'Monitor production line status and performance', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#DMEMonitorPOD-Display?POD_ID=RCJ_LINEMONITOR', visible: true }
+                        ]
+                    },
+                    {
+                        id: 'pe-plant-manager',
+                        name: 'Plant Manager',
+                        visible: true,
+                        apps: [
+                            { id: 'a16', name: 'Line Monitor', desc: 'Plant-wide production line monitoring', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#DMEMonitorPOD-Display?POD_ID=RCJ_LINEMONITOR', visible: true },
+                            { id: 'a17', name: 'Analytics', desc: 'Production analytics and reporting via SAC', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#EmbeddedSAC-Display?sap-ui-app-id-hint=sap.dmc.iis.analytics.embeddedSac&/story/5B605583855BAE5DABB3D65AC77E8F77/Display/?date_format=MMMsdcyyyy&time_format=hour12uc&decimal_format=COMMA_PERIOD&lang=en&dataAccessLanguage=en', visible: true },
+                            { id: 'a18', name: 'Dashboards', desc: 'Embedded SAC dashboards for plant KPIs', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#EmbeddedSAC-Display?sap-ui-app-id-hint=sap.dmc.iis.analytics.embeddedSac', visible: true }
+                        ]
+                    },
+                    {
+                        id: 'pe-admin',
+                        name: 'Administrator',
+                        visible: true,
+                        apps: [
+                            { id: 'a20', name: 'DM Launchpad', desc: 'Digital Manufacturing full launchpad access', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#Shell-home', visible: true },
+                            { id: 'a21', name: 'PoD Designer', desc: 'Design and configure custom Production Operator Dashboards', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#DMEPODV2Designer-Edit?sap-ui-app-id-hint=sap.dm.dme.pod2.podbuilder', visible: true },
+                            { id: 'a22', name: 'Configure Custom Production Process', desc: 'Design and manage custom production process flows', url: 'https://icdi20.execution.eu20-prod.web.dmc.cloud.sap/cp.portal/site#ProductionProcessDesigns-Manage?sap-ui-app-id-hint=sap.dm.dmi.productionProcessDesigner', visible: true }
+                        ]
+                    }
+                ],
+                apps: []
+            },
+            {
+                id: 'warehouse',
+                name: 'Warehouse Execution',
+                persona: 'Warehouse Clerk',
+                description: 'Manage inbound/outbound warehouse tasks and execute goods movements.',
+                visible: true,
+                apps: [
+                    { id: 'a10', name: 'EWM Warehouse Overview', desc: 'Monitor warehouse workload and task execution', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/ui2/flp?sap-language=EN#EWMWarehouse-displayOverviewPage&/?sap-iapp-state=ASILCCAVYFKUOHMVE1F7U95M4ZVLVL98X437X5BO', visible: true },
+                    { id: 'a11', name: 'Warehouse RF Operations', desc: 'Execute picking, packing, and putaway via RF device', url: 'https://c00000048042-l000372-44302.da-euw4.demo-education.cloud.sap/sap/bc/se/m/index.html?sap-client=400&sap-language=en&~transaction=/SCWM/RFUI&sap-personas-flavor=ADCE07A8DEB71EDF9AE853DF9164CA97?sap-locale=en&sap-theme=sap_horizon', visible: true }
+                ]
+            }
+        ]
+    };
+
+    // ===================== STATE =====================
+    const CONFIG_VERSION = 5; // Increment this when DEFAULT_CONFIG changes
+    let config = loadConfig();
+    let activeTab = 'home';
+    let activeSubTabs = {}; // Track active sub-tab per grouped tab
+
+    function loadConfig() {
+        // Check localStorage first for immediate render
+        const saved = localStorage.getItem('launchpad_config');
+        const savedVersion = localStorage.getItem('launchpad_config_version');
+        if (saved && savedVersion && parseInt(savedVersion) === CONFIG_VERSION) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.tabs && parsed.tabs.length > 0) {
+                    return parsed;
+                }
+            } catch(e) {}
+        }
+
+        // Defaults
+        localStorage.removeItem('launchpad_config');
+        localStorage.removeItem('launchpad_config_version');
+        return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    // Load config from Firebase if URL has #/username
+    async function loadFromFirebase() {
+        const hash = window.location.hash.substring(1);
+        if (!hash || !hash.startsWith('/')) return;
+
+        const username = hash.substring(1).split('/')[0];
+        if (!username) return;
+
+        try {
+            const doc = await db.collection('configs').doc(username).get();
+            if (doc.exists) {
+                const data = doc.data();
+                if (data && data.config && data.config.tabs && data.config.tabs.length > 0) {
+                    config = data.config;
+                    localStorage.setItem('launchpad_config', JSON.stringify(config));
+                    localStorage.setItem('launchpad_config_version', CONFIG_VERSION.toString());
+                    render();
+                    showToast('Loaded configuration for: ' + username);
+                }
+            } else {
+                showToast('No saved configuration found for: ' + username);
+            }
+        } catch(e) {
+            console.error('Firebase load error:', e);
+        }
+    }
+
+    function saveConfig() {
+        localStorage.setItem('launchpad_config', JSON.stringify(config));
+        localStorage.setItem('launchpad_config_version', CONFIG_VERSION.toString());
+    }
+
+    async function shareConfig() {
+        const username = document.getElementById('shareUsername').value.trim().toLowerCase().replace(/[^a-z0-9\-]/g, '');
+        if (!username) {
+            alert('Please enter a name or identifier for your link.');
+            return;
+        }
+
+        // Show saving state
+        const btn = document.querySelector('#share-config .btn-primary');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = 'Saving...';
+        btn.disabled = true;
+
+        try {
+            await db.collection('configs').doc(username).set({
+                config: config,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                username: username
+            });
+
+            const hash = '/' + username;
+            const baseUrl = window.location.href.split('#')[0];
+            const url = baseUrl + '#' + hash;
+
+            // Update URL without reload
+            history.replaceState(null, '', '#' + hash);
+
+            // Show result
+            document.getElementById('shareResult').style.display = 'block';
+            document.getElementById('shareUrl').value = url;
+            showToast('Configuration saved for: ' + username);
+        } catch(e) {
+            console.error('Firebase save error:', e);
+            alert('Error saving configuration: ' + e.message);
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    function copyShareUrl() {
+        const url = document.getElementById('shareUrl').value;
+        navigator.clipboard.writeText(url).then(function() {
+            showToast('Link copied to clipboard');
+        }).catch(function() {
+            prompt('Copy this link:', url);
+        });
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 4000);
+    }
+
+    function resetConfig() {
+        if (confirm('Reset all configuration to defaults? This cannot be undone.')) {
+            localStorage.removeItem('launchpad_config');
+            localStorage.removeItem('launchpad_config_version');
+            config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            activeTab = 'home';
+            render();
+            closeSettings();
+        }
+    }
+
+    // ===================== RENDER =====================
+    function render() {
+        renderNavTabs();
+        renderMainContent();
+    }
+
+    function renderNavTabs() {
+        const container = document.getElementById('navTabs');
+        let html = `<div class="nav-tab ${activeTab === 'home' ? 'active' : ''}" onclick="switchTab('home')">Home</div>`;
+        config.tabs.filter(t => t.visible).forEach(tab => {
+            html += `<div class="nav-tab ${activeTab === tab.id ? 'active' : ''}" onclick="switchTab('${tab.id}')">${tab.name}</div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderMainContent() {
+        const container = document.getElementById('mainContent');
+        let html = '';
+
+        // Home panel
+        html += `<div class="tab-panel ${activeTab === 'home' ? 'active' : ''}" id="panel-home">`;
+        html += `<div class="welcome-section"><div class="welcome-title">SAP Supply Chain Suite</div><div class="welcome-subtitle">Unified access to all supply chain operations. Use the Configure button to customize tabs and apps.</div></div>`;
+        html += `<div class="home-grid">`;
+        config.tabs.filter(t => t.visible).forEach(tab => {
+            html += `<div class="home-tile" onclick="switchTab('${tab.id}')">
+                <div class="tile-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div>
+                <div class="tile-persona">${tab.persona}</div>
+                <div class="tile-title">${tab.name}</div>
+                <div class="tile-description">${tab.description}</div>
+            </div>`;
+        });
+        html += `</div></div>`;
+
+        // Tab panels
+        config.tabs.filter(t => t.visible).forEach(tab => {
+            html += `<div class="tab-panel ${activeTab === tab.id ? 'active' : ''}" id="panel-${tab.id}">`;
+            html += `<div class="breadcrumb"><a onclick="switchTab('home')">Home</a><span>&#8250;</span><span>${tab.name}</span></div>`;
+            html += `<div class="section-header"><div class="section-title">${tab.name}</div><div class="section-subtitle">${tab.persona}</div></div>`;
+
+            // Check if this tab uses groups (sub-tabs)
+            if (tab.hasGroups && tab.groups && tab.groups.length > 0) {
+                const visibleGroups = tab.groups.filter(g => g.visible);
+                const activeGroup = activeSubTabs[tab.id] || (visibleGroups[0] && visibleGroups[0].id);
+
+                // Render sub-tab bar
+                html += `<div class="sub-tabs">`;
+                visibleGroups.forEach(group => {
+                    html += `<div class="sub-tab ${activeGroup === group.id ? 'active' : ''}" onclick="switchSubTab('${tab.id}', '${group.id}')">${group.name}</div>`;
+                });
+                html += `</div>`;
+
+                // Render sub-panels
+                visibleGroups.forEach(group => {
+                    const visibleApps = group.apps.filter(a => a.visible);
+                    html += `<div class="sub-panel ${activeGroup === group.id ? 'active' : ''}">`;
+                    if (visibleApps.length === 0) {
+                        html += `<div class="empty-state">No apps configured for this view.</div>`;
+                    } else {
+                        html += `<div class="apps-grid">`;
+                        visibleApps.forEach(app => {
+                            html += `<a class="app-card" href="${app.url}" target="_blank">
+                                <div class="app-card-icon-box"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="4"/><rect x="8" y="9" width="16" height="2" fill="#fff"/><rect x="8" y="14" width="12" height="2" fill="#fff"/><rect x="8" y="19" width="16" height="2" fill="#fff"/></svg></div>
+                                <div class="app-card-name">${app.name}</div>
+                                <div class="app-card-desc">${app.desc}</div>
+                            </a>`;
+                        });
+                        html += `</div>`;
+                    }
+                    html += `</div>`;
+                });
+            } else {
+                // Standard flat apps list
+                const visibleApps = tab.apps.filter(a => a.visible);
+                if (visibleApps.length === 0) {
+                    html += `<div class="empty-state">No apps configured for this tab. Use the Configure button to add apps.</div>`;
+                } else {
+                    html += `<div class="apps-grid">`;
+                    visibleApps.forEach(app => {
+                        html += `<a class="app-card" href="${app.url}" target="_blank">
+                            <div class="app-card-icon-box"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="4"/><rect x="8" y="9" width="16" height="2" fill="#fff"/><rect x="8" y="14" width="12" height="2" fill="#fff"/><rect x="8" y="19" width="16" height="2" fill="#fff"/></svg></div>
+                            <div class="app-card-name">${app.name}</div>
+                            <div class="app-card-desc">${app.desc}</div>
+                        </a>`;
+                    });
+                    html += `</div>`;
+                }
+            }
+            html += `</div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function switchTab(tabId) {
+        activeTab = tabId;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubTab(tabId, groupId) {
+        activeSubTabs[tabId] = groupId;
+        render();
+    }
+
+    // ===================== SETTINGS MODAL =====================
+    function openSettings() {
+        document.getElementById('settingsModal').classList.add('open');
+        renderTabsList();
+        renderAppTabSelect();
+        renderAppsList();
+    }
+
+    function closeSettings() {
+        document.getElementById('settingsModal').classList.remove('open');
+        document.getElementById('addTabForm').style.display = 'none';
+        document.getElementById('addAppForm').style.display = 'none';
+    }
+
+    function switchModalTab(id) {
+        document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`[data-mtab="${id}"]`).classList.add('active');
+        document.querySelectorAll('.modal-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // --- TABS CONFIG ---
+    function renderTabsList() {
+        const list = document.getElementById('tabsList');
+        let html = '';
+        config.tabs.forEach((tab, i) => {
+            const appCount = tab.hasGroups ? tab.groups.reduce((sum, g) => sum + g.apps.length, 0) : tab.apps.length;
+            const groupLabel = tab.hasGroups ? ` &middot; ${tab.groups.length} view(s)` : '';
+            html += `<li class="config-item">
+                <div class="reorder-btns">
+                    <button class="reorder-btn" onclick="moveTab(${i}, -1)" title="Move up" ${i === 0 ? 'disabled' : ''}>&#9650;</button>
+                    <button class="reorder-btn" onclick="moveTab(${i}, 1)" title="Move down" ${i === config.tabs.length - 1 ? 'disabled' : ''}>&#9660;</button>
+                </div>
+                <div class="config-item-info">
+                    <div class="config-item-name">${tab.name}</div>
+                    <div class="config-item-url">${tab.persona} &middot; ${appCount} app(s)${groupLabel}</div>
+                </div>
+                <div class="config-item-actions">
+                    <div class="toggle-switch ${tab.visible ? 'on' : ''}" onclick="toggleTab(${i})" title="${tab.visible ? 'Visible' : 'Hidden'}"></div>
+                    <button class="icon-btn delete" onclick="deleteTab(${i})" title="Delete tab">&#10005;</button>
+                </div>
+            </li>`;
+        });
+        html += `<li style="padding:12px 0; text-align:center;"><button class="btn btn-secondary" onclick="resetConfig()">Reset to Defaults</button></li>`;
+        list.innerHTML = html;
+    }
+
+    function moveTab(index, direction) {
+        const newIndex = index + direction;
+        if (newIndex < 0 || newIndex >= config.tabs.length) return;
+        const temp = config.tabs[index];
+        config.tabs[index] = config.tabs[newIndex];
+        config.tabs[newIndex] = temp;
+        saveConfig();
+        renderTabsList();
+        render();
+    }
+
+    function toggleTab(index) {
+        config.tabs[index].visible = !config.tabs[index].visible;
+        saveConfig();
+        renderTabsList();
+        render();
+    }
+
+    function deleteTab(index) {
+        if (confirm(`Delete tab "${config.tabs[index].name}" and all its apps?`)) {
+            config.tabs.splice(index, 1);
+            saveConfig();
+            activeTab = 'home';
+            renderTabsList();
+            renderAppTabSelect();
+            render();
+        }
+    }
+
+    function showAddTabForm() { document.getElementById('addTabForm').style.display = 'block'; }
+    function hideAddTabForm() { document.getElementById('addTabForm').style.display = 'none'; }
+
+    function addTab() {
+        const name = document.getElementById('newTabName').value.trim();
+        const persona = document.getElementById('newTabPersona').value.trim();
+        const desc = document.getElementById('newTabDesc').value.trim();
+        if (!name) { alert('Please enter a tab name.'); return; }
+
+        const id = 'tab-' + Date.now();
+        config.tabs.push({ id, name, persona: persona || 'User', description: desc || name, visible: true, apps: [] });
+        saveConfig();
+
+        document.getElementById('newTabName').value = '';
+        document.getElementById('newTabPersona').value = '';
+        document.getElementById('newTabDesc').value = '';
+        hideAddTabForm();
+        renderTabsList();
+        renderAppTabSelect();
+        render();
+    }
+
+    // --- APPS CONFIG ---
+    let selectedGroupId = null;
+
+    function renderAppTabSelect() {
+        const select = document.getElementById('appTabSelect');
+        let html = '';
+        config.tabs.forEach(tab => {
+            if (tab.hasGroups && tab.groups) {
+                tab.groups.forEach(group => {
+                    html += `<option value="${tab.id}::${group.id}">${tab.name} &rarr; ${group.name}</option>`;
+                });
+            } else {
+                html += `<option value="${tab.id}">${tab.name}</option>`;
+            }
+        });
+        select.innerHTML = html;
+    }
+
+    function getSelectedTabAndGroup() {
+        const val = document.getElementById('appTabSelect').value;
+        if (val.includes('::')) {
+            const [tabId, groupId] = val.split('::');
+            const tab = config.tabs.find(t => t.id === tabId);
+            const group = tab && tab.groups ? tab.groups.find(g => g.id === groupId) : null;
+            return { tab, group };
+        }
+        const tab = config.tabs.find(t => t.id === val);
+        return { tab, group: null };
+    }
+
+    function getSelectedTab() {
+        return getSelectedTabAndGroup().tab;
+    }
+
+    function getAppsArray() {
+        const { tab, group } = getSelectedTabAndGroup();
+        if (group) return group.apps;
+        if (tab) return tab.apps;
+        return [];
+    }
+
+    function renderAppsList() {
+        const { tab, group } = getSelectedTabAndGroup();
+        const list = document.getElementById('appsList');
+        if (!tab) { list.innerHTML = '<div class="empty-state">No tab selected</div>'; return; }
+
+        const apps = group ? group.apps : tab.apps;
+
+        if (!apps || apps.length === 0) {
+            list.innerHTML = '<div class="empty-state">No apps in this view yet. Click "+ Add App" to create one.</div>';
+            return;
+        }
+
+        let html = '';
+        apps.forEach((app, i) => {
+            html += `<li class="config-item">
+                <div class="reorder-btns">
+                    <button class="reorder-btn" onclick="moveApp(${i}, -1)" title="Move up" ${i === 0 ? 'disabled' : ''}>&#9650;</button>
+                    <button class="reorder-btn" onclick="moveApp(${i}, 1)" title="Move down" ${i === apps.length - 1 ? 'disabled' : ''}>&#9660;</button>
+                </div>
+                <div class="config-item-info">
+                    <div class="config-item-name">${app.name}</div>
+                    <div class="config-item-url" title="${app.url}">${app.url}</div>
+                </div>
+                <div class="config-item-actions">
+                    <div class="toggle-switch ${app.visible ? 'on' : ''}" onclick="toggleApp(${i})" title="${app.visible ? 'Visible' : 'Hidden'}"></div>
+                    <button class="icon-btn" onclick="editApp(${i})" title="Edit">&#9998;</button>
+                    <button class="icon-btn delete" onclick="deleteApp(${i})" title="Delete">&#10005;</button>
+                </div>
+            </li>`;
+        });
+        list.innerHTML = html;
+    }
+
+    function moveApp(index, direction) {
+        const apps = getAppsArray();
+        const newIndex = index + direction;
+        if (newIndex < 0 || newIndex >= apps.length) return;
+        const temp = apps[index];
+        apps[index] = apps[newIndex];
+        apps[newIndex] = temp;
+        saveConfig();
+        renderAppsList();
+        render();
+    }
+
+    function toggleApp(index) {
+        const apps = getAppsArray();
+        apps[index].visible = !apps[index].visible;
+        saveConfig();
+        renderAppsList();
+        render();
+    }
+
+    function deleteApp(index) {
+        const apps = getAppsArray();
+        if (confirm(`Delete app "${apps[index].name}"?`)) {
+            apps.splice(index, 1);
+            saveConfig();
+            renderAppsList();
+            render();
+        }
+    }
+
+    function editApp(index) {
+        const apps = getAppsArray();
+        const app = apps[index];
+        const newName = prompt('App name:', app.name);
+        if (newName === null) return;
+        const newDesc = prompt('Description:', app.desc);
+        if (newDesc === null) return;
+        const newUrl = prompt('URL:', app.url);
+        if (newUrl === null) return;
+
+        app.name = newName || app.name;
+        app.desc = newDesc || app.desc;
+        app.url = newUrl || app.url;
+        saveConfig();
+        renderAppsList();
+        render();
+    }
+
+    function showAddAppForm() { document.getElementById('addAppForm').style.display = 'block'; }
+    function hideAddAppForm() { document.getElementById('addAppForm').style.display = 'none'; }
+
+    function addApp() {
+        const apps = getAppsArray();
+        if (!apps) { alert('Select a tab/view first.'); return; }
+
+        const name = document.getElementById('newAppName').value.trim();
+        const desc = document.getElementById('newAppDesc').value.trim();
+        const url = document.getElementById('newAppUrl').value.trim();
+        if (!name) { alert('Please enter an app name.'); return; }
+        if (!url) { alert('Please enter a URL.'); return; }
+
+        apps.push({ id: 'app-' + Date.now(), name, desc: desc || name, url, visible: true });
+        saveConfig();
+
+        document.getElementById('newAppName').value = '';
+        document.getElementById('newAppDesc').value = '';
+        document.getElementById('newAppUrl').value = '';
+        hideAddAppForm();
+        renderAppsList();
+        render();
+    }
+
+    // ===================== INIT =====================
+    render();
+    // If URL has #/username, load from Firebase (async, will re-render when done)
+    loadFromFirebase();
+    </script>
+</body>
+</html>
